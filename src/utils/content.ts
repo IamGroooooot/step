@@ -9,6 +9,36 @@ export type Post = CollectionEntry<'posts'> & {
   }
 }
 
+/**
+ * Get the slug for a post (uses abbrlink if available, otherwise id)
+ *
+ * @param post The post to get slug from
+ * @returns The post slug
+ */
+export function getPostSlug(post: CollectionEntry<'posts'>): string {
+  return post.data.abbrlink || post.id
+}
+
+/**
+ * Check if a post should be included based on draft status
+ *
+ * @param post The post to check
+ * @returns true if post should be included (non-draft in production, or any in dev)
+ */
+export function shouldIncludePost(post: CollectionEntry<'posts'>): boolean {
+  return import.meta.env.DEV || !post.data.draft
+}
+
+/**
+ * Get the effective language of a post (defaults to defaultLocale if empty)
+ *
+ * @param post The post to get language from
+ * @returns The post's language code
+ */
+export function getPostLanguage(post: CollectionEntry<'posts'>): string {
+  return post.data.lang === '' ? defaultLocale : post.data.lang
+}
+
 const metaCache = new Map<string, { minutes: number }>()
 
 /**
@@ -48,7 +78,7 @@ async function _checkPostSlugDuplication(posts: CollectionEntry<'posts'>[]): Pro
 
   posts.forEach((post) => {
     const lang = post.data.lang
-    const slug = post.data.abbrlink || post.id
+    const slug = getPostSlug(post)
 
     if (!slugMap.has(lang)) {
       slugMap.set(lang, new Set())
@@ -84,12 +114,9 @@ async function _getPosts(lang?: string) {
 
   const filteredPosts = await getCollection(
     'posts',
-    ({ data }: CollectionEntry<'posts'>) => {
-      // Show drafts in dev mode only
-      const shouldInclude = import.meta.env.DEV || !data.draft
-      // Posts without lang default to Korean
-      const postLang = data.lang === '' ? 'ko' : data.lang
-      return shouldInclude && postLang === currentLang
+    (post: CollectionEntry<'posts'>) => {
+      const postLang = getPostLanguage(post)
+      return shouldIncludePost(post) && postLang === currentLang
     },
   )
 
@@ -231,8 +258,7 @@ async function _getTagSupportedLangs(tag: string) {
 
   return allLocales.filter(locale =>
     posts.some((post) => {
-      // Posts without lang default to Korean
-      const postLang = post.data.lang === '' ? 'ko' : post.data.lang
+      const postLang = getPostLanguage(post)
       return post.data.tags?.includes(tag) && postLang === locale
     }),
   )

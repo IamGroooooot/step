@@ -1,12 +1,11 @@
-import { base, moreLocales } from '@/config'
+import { moreLocales } from '@/config'
 import { getLangFromPath } from '@/i18n/lang'
 import { getLocalizedPath } from '@/i18n/path'
+import { stripBasePath } from '@/utils/url'
 
 // Checks if normalized path matches a specific page type
 function isPageType(path: string, prefix: string = '') {
-  const pathWithoutBase = base && path.startsWith(base)
-    ? path.slice(base.length)
-    : path
+  const pathWithoutBase = stripBasePath(path)
 
   // Removes leading and trailing slashes from the path
   const normalizedPath = pathWithoutBase.replace(/^\/|\/$/g, '')

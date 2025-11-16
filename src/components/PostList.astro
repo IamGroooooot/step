@@ -1,16 +1,11 @@
 ---
-import type { CollectionEntry } from 'astro:content'
+import type { Post } from '@/utils/content'
 import PinIcon from '@/assets/icons/pin-icon.svg'
 import PostDate from '@/components/PostDate.astro'
 import { getPostPath } from '@/i18n/path'
+import { getPostSlug } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 import { isHomePage } from '@/utils/page'
-
-type Post = CollectionEntry<'posts'> & {
-  remarkPluginFrontmatter: {
-    minutes: number
-  }
-}
 
 const { posts, lang, pinned = false } = Astro.props
 const isHome = isHomePage(Astro.url.pathname)
@@ -24,7 +19,7 @@ export interface Props {
 
 <ul>
   {posts.map((post) => {
-    const slug = post.data.abbrlink || post.id
+    const slug = getPostSlug(post)
 
     return (
       <li

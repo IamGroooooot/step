@@ -1,5 +1,6 @@
 import { base, defaultLocale, moreLocales } from '@/config'
 import { getLangFromPath, getNextGlobalLang } from '@/i18n/lang'
+import { stripBasePath } from '@/utils/url'
 
 /**
  * Get path to a specific tag page with language support
@@ -59,9 +60,7 @@ export function getLocalizedPath(path: string, currentLang?: string) {
  * @returns Path for next language
  */
 export function getNextLangPath(currentPath: string, currentLang: string, nextLang: string): string {
-  const pathWithoutBase = base && currentPath.startsWith(base)
-    ? currentPath.slice(base.length)
-    : currentPath
+  const pathWithoutBase = stripBasePath(currentPath)
 
   const pagePath = currentLang === defaultLocale
     ? pathWithoutBase

@@ -8,7 +8,7 @@ import BackButton from '@/components/Widgets/BackButton.astro'
 import TOC from '@/components/Widgets/TOC.astro'
 import { allLocales, defaultLocale, moreLocales } from '@/config'
 import Layout from '@/layouts/Layout.astro'
-import { checkPostSlugDuplication } from '@/utils/content'
+import { checkPostSlugDuplication, getPostSlug, shouldIncludePost } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
 export async function getStaticPaths() {
@@ -20,11 +20,10 @@ export async function getStaticPaths() {
     throw new Error(`Duplicate post slugs:\n${duplicates.join('\n')}`)
   }
 
-  // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   // Use a Map to store the relationship between post slugs and their supported languages
   // Set is used to store the supported languages for each post
   const slugToLangsMap = posts.reduce((map, post) => {
-    const slug = post.data.abbrlink || post.id
+    const slug = getPostSlug(post)
     const lang = post.data.lang
 
     if (!map.has(slug)) {
@@ -45,21 +44,19 @@ export async function getStaticPaths() {
       [...langs].sort((a, b) => allLocales.indexOf(a) - allLocales.indexOf(b)),
     ]),
   )
-  // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
   type PathItem = {
     params: { posts_slug: string }
-    props: { post: any, lang: string, supportedLangs: string[] }
+    props: { post: CollectionEntry<'posts'>, lang: string, supportedLangs: string[] }
   }
 
   const paths: PathItem[] = []
 
   // Default locale
   posts.forEach((post: CollectionEntry<'posts'>) => {
-    // Show drafts in dev mode only
-    if ((import.meta.env.DEV || !post.data.draft)
+    if (shouldIncludePost(post)
       && (post.data.lang === defaultLocale || post.data.lang === '')) {
-      const slug = post.data.abbrlink || post.id
+      const slug = getPostSlug(post)
 
       paths.push({
         params: { posts_slug: `posts/${slug}/` },
@@ -75,10 +72,9 @@ export async function getStaticPaths() {
   // More locales
   moreLocales.forEach((lang: string) => {
     posts.forEach((post: CollectionEntry<'posts'>) => {
-      // Process posts with matching language or no language specified
-      if ((import.meta.env.DEV || !post.data.draft)
+      if (shouldIncludePost(post)
         && (post.data.lang === lang || post.data.lang === '')) {
-        const slug = post.data.abbrlink || post.id
+        const slug = getPostSlug(post)
         paths.push({
           params: { posts_slug: `${lang}/posts/${slug}/` },
           props: {
@@ -95,7 +91,7 @@ export async function getStaticPaths() {
 }
 
 const { post, lang, supportedLangs } = Astro.props
-const slug = post.data.abbrlink || post.id
+const slug = getPostSlug(post)
 const description = getPostDescription(post, 'meta')
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 ---

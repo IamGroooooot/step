@@ -9,6 +9,7 @@ import sanitizeHtml from 'sanitize-html'
 import { base, defaultLocale, themeConfig } from '@/config'
 import { ui } from '@/i18n/ui'
 import { memoize } from '@/utils/cache'
+import { getPostSlug } from '@/utils/content'
 import { getPostDescription } from '@/utils/description'
 
 const markdownParser = new MarkdownIt()
@@ -154,7 +155,7 @@ export async function generateFeed({ lang }: { lang?: string } = {}) {
 
   // Add posts to feed
   for (const post of recentPosts) {
-    const slug = post.data.abbrlink || post.id
+    const slug = getPostSlug(post)
     const link = new URL(`posts/${slug}/`, siteURL).toString()
 
     // Optimize content processing

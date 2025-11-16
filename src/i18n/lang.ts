@@ -1,4 +1,5 @@
-import { allLocales, base, defaultLocale, moreLocales } from '@/config'
+import { allLocales, defaultLocale, moreLocales } from '@/config'
+import { stripBasePath } from '@/utils/url'
 
 /**
  * Gets the language code from the current path
@@ -7,9 +8,7 @@ import { allLocales, base, defaultLocale, moreLocales } from '@/config'
  * @returns Language code detected from path or default locale
  */
 export function getLangFromPath(path: string) {
-  const pathWithoutBase = base && path.startsWith(base)
-    ? path.slice(base.length)
-    : path
+  const pathWithoutBase = stripBasePath(path)
 
   return moreLocales.find(lang =>
     pathWithoutBase.startsWith(`/${lang}/`)) ?? defaultLocale

@@ -1,32 +1,16 @@
 ---
 import PostList from '@/components/PostList.astro'
-import { defaultLocale, moreLocales } from '@/config'
+import { defaultLocale } from '@/config'
 import Layout from '@/layouts/Layout.astro'
 import { getPinnedPosts, getPostsByYear } from '@/utils/content'
+import { createLocalePaths } from '@/utils/url'
 
 export async function getStaticPaths() {
-  type PathItem = {
-    params: { index: string | undefined }
-    props: { lang: string }
-  }
-
-  const paths: PathItem[] = []
-
-  // Default locale
-  paths.push({
-    params: { index: undefined },
-    props: { lang: defaultLocale },
-  })
-
-  // More locales
-  moreLocales.forEach((lang: string) => {
-    paths.push({
-      params: { index: `${lang}/` },
-      props: { lang },
-    })
-  })
-
-  return paths
+  return createLocalePaths(lang =>
+    lang === defaultLocale
+      ? { index: undefined }
+      : { index: `${lang}/` },
+  )
 }
 
 const { lang } = Astro.props
