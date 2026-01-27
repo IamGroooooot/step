@@ -1,5 +1,5 @@
 ---
-title: 내 환경에 최적화된 핸드드립 레시피 - 1탄
+title: 내 환경에 맞는 핸드드립 레시피 찾기
 published: 2026-01-28
 description: 내 환경에 맞는 레시피는 어떻게 만들어갈 수 있을까?
 tags: ["coffee", "recipe", "handdrip"]
